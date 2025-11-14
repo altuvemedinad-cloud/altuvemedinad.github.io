@@ -1,0 +1,899 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comunidad Mesa del Tanque - Digitalización SOAPIER</title>
+    
+    <!-- Carga de Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Fuente Inter (Recomendada) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Estilo personalizado para usar la fuente Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        /* Color personalizado para el pie de página */
+        .footer-bg {
+            background-color: #333333;
+        }
+        /* Estilo para los bloques de organización - ajustado para verticalidad */
+        .org-card {
+            /* Asegura que la tarjeta tome el ancho completo de su contenedor */
+            width: 100%; 
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        /* Aplica hover solo a tarjetas que NO son popover activas por defecto */
+        .org-card:hover:not(.ubch-card) { 
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Estilo para el botón de llamado a la acción */
+        .cta-button {
+            background-color: #a3cc44; /* Color verde claro */
+            transition: background-color 0.3s ease;
+        }
+        .cta-button:hover {
+            background-color: #8db53e;
+        }
+        /* Estilo para los íconos de Instrumentos (simulación de íconos) */
+        .instrument-icon {
+            color: #ffc107; /* Amarillo */
+            font-size: 3rem;
+            line-height: 1;
+        }
+        /* Clase para el logo UPTM para controlar su altura */
+        .header-logo-left, .header-logo-right {
+            max-height: 45px; /* Aumenta el tamaño de los logos */
+            width: auto;
+        }
+        /* Aseguramos que el contenido del popover esté por encima */
+        .ubch-card {
+            z-index: 20; 
+        }
+        .ubch-card:hover {
+            z-index: 50; /* Prioridad alta al hacer hover */
+            transform: none; /* Desactivar el translateY para el hover general */
+            box-shadow: none; /* Desactivar el shadow para el hover general */
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    
+<!-- Configuración de Tailwind para colores personalizados -->
+<script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-yellow': '#ffc107',
+                        'primary-green': '#a3cc44',
+                        'ubch-blue': '#0d47a1',
+                        'clap-red': '#d50000',
+                        'clap-blue': '#1e88e5',
+                        'clap-yellow': '#ffc107',
+                        'clap-green': '#388e3c',
+                    }
+                }
+            }
+        }
+    </script>
+
+    
+<!-- Header y Navegación Sticky -->
+<header class="sticky top-0 z-50 shadow-lg">
+        
+        <!-- Franja de Logos (Emblema y UPTM) -->
+        <div class="bg-white text-gray-800 py-2 border-b border-gray-100">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-12"> 
+
+                <!-- Logo Izquierdo (Emblema con la bandera) -->
+                <a href="#" class="flex items-center space-x-2 text-sm font-semibold">
+                    <img id="new-logo-left" 
+                         src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfXfMevcAcPEdqOtJlMrjWqd2an7xNSQ6U2A&s" 
+                         alt="Emblema del Movimiento" 
+                         class="header-logo-left object-contain"
+                         onerror="this.onerror=null; this.src='https://placehold.co/100x45/f5f5f5/333333?text=Emblema+Error'"
+                    >
+                </a>
+                
+                <!-- Logo Derecho (Logo de UPTM de Milaulas) -->
+                <a href="#" class="flex items-center space-x-2 text-sm font-semibold">
+                    <img id="logo-uptm-right" 
+                         src="https://uptm.milaulas.com/pluginfile.php/1008/course/overviewfiles/Imagen1.png" 
+                         alt="Logo UPTM" 
+                         class="header-logo-right object-contain"
+                         onerror="this.onerror=null; this.src='https://placehold.co/100x45/f5f5f5/333333?text=UPTM+Logo+Error'"
+                    >
+                </a>
+            </div>
+        </div>
+
+        
+        <!-- Franja de Navegación Principal (Amarilla) -->
+        <div class="bg-yellow-400">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-14">
+                    
+                    <!-- Título en móvil -->
+                    <span class="text-lg font-bold text-gray-800 md:hidden">Menú</span>
+                    
+                    <!-- Menú de navegación Desktop -->
+                    <nav class="hidden md:flex space-x-4 lg:space-x-6 text-sm font-medium">
+                        <a href="#" class="px-4 py-2 text-gray-900 hover:text-red-600 rounded-lg transition duration-150 font-bold">Inicio</a>
+                        <a href="#" class="px-4 py-2 text-gray-900 hover:text-red-600 rounded-lg transition duration-150">Instrumentos</a>
+                        
+                        <!-- Historia de la Comunidad (Enlace Protegido) -->
+                        <a href="#" data-doc="historia" class="px-4 py-2 text-gray-900 hover:text-red-600 rounded-lg transition duration-150 auth-link">Historia de la Comunidad</a>
+                        
+                        <!-- Historia de la Universidad (Enlace Externo) -->
+                        <a href="https://ve.uptm.edu.ve/uptm/" target="_blank" class="px-4 py-2 text-gray-900 hover:text-red-600 rounded-lg transition duration-150">Historia de la Universidad</a>
+                        
+                        <!-- Estructura Social (Resaltado) -->
+                        <a href="#estructura-social" class="px-4 py-2 text-gray-900 bg-yellow-300 hover:bg-yellow-500 rounded-lg transition duration-150 font-bold">Estructura Social</a>
+                    </nav>
+
+                    <!-- Botón de Menú Móvil -->
+                    <button id="menu-button" class="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100 transition duration-150">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg pb-2 border-t border-gray-200">
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-red-50 hover:text-red-600 font-bold">Inicio</a>
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-red-50 hover:text-red-600">Instrumentos</a>
+            
+            <!-- Historia de la Comunidad Móvil -->
+            <a href="#" data-doc="historia" class="block px-4 py-2 text-gray-700 hover:bg-red-50 hover:text-red-600 auth-link">Historia de la Comunidad</a>
+            
+            <!-- Historia de la Universidad Móvil -->
+            <a href="https://ve.uptm.edu.ve/uptm/" target="_blank" class="block px-4 py-2 text-gray-700 hover:bg-red-50 hover:text-red-600">Historia de la Universidad</a>
+            
+            <!-- Estructura Social Móvil (Resaltado) -->
+            <a href="#estructura-social" class="block px-4 py-2 text-gray-900 bg-yellow-300 hover:bg-yellow-400 font-bold">Estructura Social</a>
+        </div>
+    </header>
+
+    <main>
+        
+        <!-- Sección de Instrumentos -->
+        <section class="py-16 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Título Principal del Proyecto -->
+                <div class="bg-yellow-200 p-6 sm:p-8 rounded-xl shadow-lg mb-12 max-w-4xl mx-auto">
+                    
+                    <h2 class="text-3xl sm:text-4xl font-black text-center text-gray-900 mb-4">
+                        Comunidad Mesa del Tanque
+                    </h2>
+                    
+                    <p class="text-lg sm:text-xl font-semibold text-center text-gray-800 max-w-3xl mx-auto">
+                        Digitalización, Sistematización y Automatización de las carpetas familiares mediante el SOAPIER
+                    </p>
+                </div>
+
+                <h3 class="text-3xl font-extrabold text-center mb-12">
+                    Instrumentos Utilizados
+                </h3>
+
+                <!-- Grid de Instrumentos -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10 max-w-6xl mx-auto">
+
+                    <!-- Ficha Familiar -->
+                    <div class="flex items-start space-x-6">
+                        <div class="instrument-icon flex-shrink-0">
+                            
+                            <span role="img" aria-label="Ficha Familiar">📝</span>
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-bold mb-2">Ficha Familiar</h4>
+                            <p class="text-gray-600 mb-2">
+                                Instrumento fundamental para recopilar información sociodemográfica, económica y de salud del núcleo familiar completo. Base de datos primaria.
+                            </p>
+                            <!-- Enlace de Ficha Familiar: AHORA CON data-doc y auth-link -->
+                            <a href="#" data-doc="ficha" class="text-sm text-blue-600 hover:underline font-semibold auth-link">Clic para ver PDFs (Acceso Restringido)</a>
+                        </div>
+                    </div>
+
+                    <!-- Censo -->
+                    <div class="flex items-start space-x-6">
+                        <div class="instrument-icon flex-shrink-0">
+                            <span role="img" aria-label="Censo">👥</span>
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-bold mb-2">Censo</h4>
+                            <p class="text-gray-600 mb-2">
+                                Recolección de datos poblacionales a gran escala, permitiendo analizar, cuantificar e identificando las características y necesidades de la Comunidad Mesa del Tanque.
+                            </p>
+                            <!-- Enlace del Censo: usa el ID para el modal de autenticación -->
+                            <a href="#" data-doc="censo" class="text-sm text-blue-600 hover:underline font-semibold auth-link">Clic para ver PDF (Acceso Restringido)</a>
+                        </div>
+                    </div>
+
+                    <!-- Pirámide Poblacional -->
+                    <div class="flex items-start space-x-6">
+                        <div class="instrument-icon flex-shrink-0">
+                            <span role="img" aria-label="Pirámide Poblacional">📈</span>
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-bold mb-2">Pirámide Poblacional</h4>
+                            <p class="text-gray-600 mb-2">
+                                Representación gráfica de la población por edad y sexo. Esencial para la planificación de servicios, recursos y distribución de recursos.
+                            </p>
+                            <!-- Enlace de Pirámide Poblacional: usa el ID para el modal de autenticación -->
+                            <a href="#" data-doc="piramide" class="text-sm text-blue-600 hover:underline font-semibold auth-link">Clic para ver PDF (Acceso Restringido)</a>
+                        </div>
+                    </div>
+
+                    <!-- Tasa de Morbimortalidad -->
+                    <div class="flex items-start space-x-6">
+                        <div class="instrument-icon flex-shrink-0">
+                            <!-- Ícono y aria-label actualizados -->
+                            <span role="img" aria-label="Tasa de Morbimortalidad">🔄</span>
+                        </div>
+                        <div>
+                            <!-- Título actualizado -->
+                            <h4 class="text-xl font-bold mb-2">Tasa de Morbimortalidad</h4>
+                            <!-- Descripción actualizada para Morbimortalidad -->
+                            <p class="text-gray-600 mb-2">
+                                Análisis estadístico de la frecuencia de enfermedades (morbilidad) y defunciones (mortalidad) para planificar políticas de salud comunitaria.
+                            </p>
+                            <!-- Enlace de Morbimortalidad: usa el ID para el modal de autenticación -->
+                            <a href="#" data-doc="morbi" class="text-sm text-blue-600 hover:underline font-semibold auth-link">Clic para ver PDF (Acceso Restringido)</a>
+                        </div>
+                    </div>
+
+                    <!-- Método de Graffar y Test de Percepción -->
+                    <div class="flex items-start space-x-6">
+                        <div class="instrument-icon flex-shrink-0">
+                            <!-- Ícono y aria-label actualizados -->
+                            <span role="img" aria-label="Método de Graffar">🧠</span>
+                        </div>
+                        <div>
+                            <!-- Título actualizado -->
+                            <h4 class="text-xl font-bold mb-2">Método de Graffar y Test de Percepción</h4>
+                            <p class="text-gray-600 mb-2">
+                                Herramientas cualitativas para evaluar el conocimiento popular, las experiencias y la percepción subjetiva de los problemas sociales.
+                            </p>
+                            <a href="#" class="text-sm text-blue-600 hover:underline">Clic para ver PDF</a>
+                        </div>
+                    </div>
+
+                    <!-- SOAPIER -->
+                    <div class="flex items-start space-x-6">
+                        <div class="instrument-icon flex-shrink-0">
+                            <span role="img" aria-label="SOAPIER">📊</span>
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-bold mb-2">SOAPIER</h4>
+                            <p class="text-gray-600 mb-2">
+                                Metodología central de digitalización, sistematización y automatización de casos: seguimiento, observación, análisis, planificación, intervención, evaluación y registro (SOAPIER).
+                            </p>
+                            <a href="#" class="text-sm text-blue-600 hover:underline">Clic para ver PDF</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+        
+        <!-- Sección de Estructura Social y Organizaciones -->
+        <section id="estructura-social" class="py-16 md:py-24 bg-gray-100">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+                <h3 class="text-3xl sm:text-4xl font-extrabold text-center mb-4">
+                    Estructura Social y Organizaciones Comunitarias
+                </h3>
+                <p class="text-center text-lg text-gray-600 mb-12 max-w-4xl mx-auto">
+                    La comunidad Mesa del Tanque se articula a través de diversas organizaciones sociales y políticas que impulsan la gestión comunal, la atención social y la participación ciudadana.
+                </p>
+
+                <!-- CONTENEDOR DE TARJETAS (Grid) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+                    
+                    
+                    <!-- Tarjeta 1: UBCH (Unidad de Batalla Bolívar-Chávez) - Con Pop-over -->
+                    <div class="org-card ubch-card bg-yellow-500 p-6 rounded-xl shadow-lg flex flex-col z-20 text-left text-gray-900 cursor-default group relative">
+                        
+                        <!-- Header y Logo -->
+                        <div class="flex items-center mb-3 border-b border-yellow-700 pb-3">
+                            <div class="w-14 h-14 flex items-center justify-center bg-white text-gray-800 font-extrabold rounded-full text-lg shadow-md overflow-hidden p-1 mr-4 flex-shrink-0">
+                                <img id="logo-ubch" 
+                                     src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwzoQITLERLnAt-ZpKgQbOuNakiGqsBQxL7g&s" 
+                                     alt="Logo UBCH" 
+                                     class="w-full h-full object-contain"
+                                     onerror="this.onerror=null; this.src='https://placehold.co/56x56/0d47a1/ffffff?text=UBCH+IMG'"
+                                >
+                            </div>
+                            <h4 class="text-xl font-bold">UBCH (Hermanas Almarza)</h4>
+                        </div>
+                        
+                        <!-- Contenido Visible (Teaser) -->
+                        <div class="mt-2">
+                            <p class="text-xs leading-relaxed text-gray-800 border-t border-yellow-300 pt-2">
+                                <span class="font-bold">Función Central:</span> Articular políticamente, planificar el trabajo con estructuras parroquiales y municipales, y promover la unidad de las fuerzas revolucionarias.
+                            </p>
+                            <p class="mt-3 text-right text-xs font-semibold text-red-700 transition duration-150">
+                                Pasa el cursor encima para ver detalle completo &rarr;
+                            </p>
+                        </div>
+
+                        <!-- POP-OVER / PESTAÑA CON INFORMACIÓN AL HACER HOVER (Fondo Blanco) -->
+                        <div class="absolute top-full left-0 w-full md:w-[200%] lg:w-[130%] z-50 pt-2 
+                                    hidden group-hover:block transition-all duration-300 ease-in-out">
+                            
+                            <div class="bg-white text-gray-800 p-6 rounded-xl shadow-2xl border border-gray-200">
+                                <h5 class="text-lg font-extrabold mb-3 border-b border-gray-300 pb-2">UBCH (Hermanas Almarza)</h5>
+                                
+                                <p class="font-bold mb-3 text-red-700">
+                                    Jefe de UBCH: Rosalba Flores.
+                                </p>
+                                
+                                <h6 class="text-sm font-bold mb-2 text-gray-700">Funciones Clave:</h6>
+                                <p class="text-xs leading-relaxed text-gray-600">
+                                    Garantizar que todas las orientaciones del partido se cumplan en su nivel territorial, articular políticamente a los jefes de comunidad y de calle, planifica y organiza el trabajo en coordinación con las estructuras parroquiales y municipales del partido, establecer un sistema de funcionamiento.
+                                </p>
+                                <p class="text-xs leading-relaxed text-gray-600 mt-2">
+                                    Se debe enfocar en el diseño de las líneas de acción político-electorales, relación partido-gobierno, protección social y relación partido- poder popular a nivel de comunas. De igual forma, promueve la unidad de todas las fuerzas revolucionarias en el territorio.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    
+                    <!-- Tarjeta 2: Jefe de Calle (Liderazgo Territorial) - Con Pop-over -->
+                    <div class="org-card ubch-card bg-red-800 p-6 rounded-xl shadow-lg flex flex-col z-20 text-left text-white cursor-default group relative">
+                        
+                        <!-- Header y Logo -->
+                        <div class="flex items-center mb-3 border-b border-red-600 pb-3">
+                            <div class="w-14 h-14 flex items-center justify-center bg-white text-red-800 font-extrabold rounded-full text-lg shadow-md overflow-hidden mr-4 flex-shrink-0">
+                                <span role="img" aria-label="Lider de Calle" class="text-3xl">🏘️</span>
+                            </div>
+                            <h4 class="text-xl font-bold">Jefe de Calle</h4>
+                        </div>
+                        
+                        
+                        <!-- Contenido Visible (Teaser) -->
+                        <div class="mt-2">
+                            <!-- Teaser de los Responsables -->
+                            <p class="text-xs leading-relaxed text-gray-100 border-t border-red-600 pt-2">
+                                <span class="font-bold block mb-1">Responsables:</span>
+                                <span class="block">Principal: Carmen Uzcategui y 2 más.</span>
+                            </p>
+                            <!-- Teaser de la Función -->
+                            <p class="text-xs leading-relaxed text-gray-100 mt-1">
+                                <span class="font-bold">Función Central:</span> Planificación política, social y electoral a nivel territorial.
+                            </p>
+                            
+                            <p class="mt-3 text-right text-xs font-semibold text-yellow-300 transition duration-150">
+                                Pasa el cursor encima para ver detalle completo &rarr;
+                            </p>
+                        </div>
+                        
+                        <!-- POP-OVER / PESTAÑA CON INFORMACIÓN AL HACER HOVER (Fondo Blanco) -->
+                        <div class="absolute top-full left-0 w-full md:w-[200%] lg:w-[130%] z-50 pt-2 
+                                    hidden group-hover:block transition-all duration-300 ease-in-out">
+                            <div class="bg-white text-gray-800 p-6 rounded-xl shadow-2xl border border-gray-200">
+                                <h5 class="text-lg font-extrabold mb-3 border-b border-gray-300 pb-2">Jefes de Calle (Estructura Territorial y Tareas)</h5>
+                                
+                                
+                                <!-- Liderazgo de Calle Principal -->
+                                <p class="font-bold mb-3 text-red-700">
+                                    Liderazgo Principal de Calle:
+                                </p>
+                                <ul class="list-disc list-inside text-sm ml-4 mb-4 text-gray-700">
+                                    <li><span class="font-bold">Principal:</span> Carmen Uzcategui</li>
+                                    <li><span class="font-bold">El Empiedrado:</span> Sra. Cristabel Uzcategui</li>
+                                    <li><span class="font-bold">Victoriano Flores:</span> Sra. Milagros Niño</li>
+                                </ul>
+                                
+                                
+                                <!-- Tareas Detalladas de la Jefatura de Calle -->
+                                <h6 class="text-base font-bold mb-3 text-red-800 border-b border-red-200 pb-1">Responsabilidades Específicas:</h6>
+                                
+                                <!-- Formación Política -->
+                                <div class="mb-4">
+                                    <p class="font-bold text-sm mb-1">
+                                        1. Responsable de Formación Política:
+                                    </p>
+                                    <ul class="list-disc list-inside text-xs ml-4 text-gray-600">
+                                        <li><span class="font-semibold">Sra. Marbelis Acosta</span> (Principal y Empiedrado)</li>
+                                        <li><span class="font-semibold">Sra. María Oviedo</span> (Victoriano Flores)</li>
+                                    </ul>
+                                    <p class="text-xs mt-1 text-gray-700">
+                                        Promueve los círculos de estudio, la lectura de las militantes de la calle para su formación emanadas por el partido, incluyendo la lectura obligatoria de la cuartilla semanal del PSUV.
+                                    </p>
+                                </div>
+                                
+                                <!-- Movilización -->
+                                <div class="mb-4">
+                                    <p class="font-bold text-sm mb-1">
+                                        2. Responsable de Movilización:
+                                    </p>
+                                    <ul class="list-disc list-inside text-xs ml-4 text-gray-600">
+                                        <li><span class="font-semibold">Sra. Ana Teresa Rojas</span> (Principal y Empiedrado)</li>
+                                        <li><span class="font-semibold">Sra. Oromagda Peñaloza</span> (Victoriano Flores)</li>
+                                    </ul>
+                                    <p class="text-xs mt-1 text-gray-700">
+                                        Dirige y orienta actividades, convocatorias, despliegues, actas, jornadas y otros en defensa de la revolución; conmemoración de fechas históricas y acciones que tributen a la construcción del socialismo.
+                                    </p>
+                                </div>
+                                
+                                <!-- Agitación, Propaganda, Comunicación y Estrategia Electoral -->
+                                <div class="mb-2">
+                                    <p class="font-bold text-sm mb-1">
+                                        3. Responsable de Comunicación y Estrategia Electoral:
+                                    </p>
+                                    <ul class="list-disc list-inside text-xs ml-4 text-gray-600">
+                                        <li><span class="font-semibold">Sra. Mariela Pino</span> (Principal y Empiedrado)</li>
+                                        <li><span class="font-semibold">Ana Ysolina Oviedo</span> (Victoriano Flores)</li>
+                                    </ul>
+                                    <p class="text-xs mt-1 text-gray-700">
+                                        Promueve actividades de propaganda, agitación, y comunicación en la batalla por la verdad. Elabora el mapa político electoral de la calle para facilitar la identificación, localización y contacto.
+                                    </p>
+                                    <p class="text-xs mt-1 font-semibold text-gray-700">
+                                        Tareas Electorales Específicas:
+                                    </p>
+                                    <ul class="list-disc list-inside text-xs ml-6 text-gray-600">
+                                        <li>Identificar los testigos electorales.</li>
+                                        <li>Sumar nuevos electores.</li>
+                                        <li>Atender los casos para cambio de residencia.</li>
+                                        <li>Construir los 1X10 electorales territorializados de la calle.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    
+                    <!-- Tarjeta 3: Jefe de Comunidad (Articulación Sectorial) - Con Pop-over -->
+                    <div class="org-card ubch-card bg-green-600 p-6 rounded-xl shadow-lg flex flex-col z-20 text-left text-white cursor-default group relative">
+                        
+                        <!-- Header y Logo -->
+                        <div class="flex items-center mb-3 border-b border-green-800 pb-3">
+                            <div class="w-14 h-14 flex items-center justify-center bg-white text-green-600 font-extrabold rounded-full text-lg shadow-md overflow-hidden mr-4 flex-shrink-0">
+                                <span role="img" aria-label="Lider de Comunidad" class="text-3xl">🧑‍🤝‍🧑</span>
+                            </div>
+                            <h4 class="text-xl font-bold">Jefe de Comunidad</h4>
+                        </div>
+                        
+                        
+                        <!-- Contenido Visible (Teaser) -->
+                        <div class="mt-2">
+                            <p class="text-xs leading-relaxed text-gray-100 border-t border-green-800 pt-2">
+                                <span class="font-bold">Responsable:</span> Sra. Cristabel Uzcategui Niño.
+                            </p>
+                            <p class="text-xs leading-relaxed text-gray-100 mt-1">
+                                <span class="font-bold">Función Central:</span> Coordinar la gestión política y social, articulando el trabajo entre la UBCH y las estructuras de calle.
+                            </p>
+                            <p class="mt-3 text-right text-xs font-semibold text-yellow-300 transition duration-150">
+                                Pasa el cursor encima para ver detalle completo &rarr;
+                            </p>
+                        </div>
+                        
+                        <!-- POP-OVER / PESTAÑA CON INFORMACIÓN AL HACER HOVER (Fondo Blanco) -->
+                        <div class="absolute top-full left-0 w-full md:w-[200%] lg:w-[130%] z-50 pt-2 
+                                    hidden group-hover:block transition-all duration-300 ease-in-out">
+                            <div class="bg-white text-gray-800 p-6 rounded-xl shadow-2xl border border-gray-200">
+                                <h5 class="text-lg font-extrabold mb-3 border-b border-gray-300 pb-2">Jefe de Comunidad (Estructura)</h5>
+                                
+                                <p class="font-bold mb-3 text-green-700">
+                                    Responsable: Sra. Cristabel Uzcategui Niño (Asume la Organización).
+                                </p>
+                                
+                                <h6 class="text-sm font-bold mb-2 text-gray-700">Acciones Clave:</h6>
+                                <p class="text-xs leading-relaxed text-gray-600">
+                                    Desarrollar acciones de trabajo con las estructuras de cada calle, hacia abajo y con el equipo de UBCH hacia arriba. Planificar y organizar el trabajo de la comunidad, cumpliendo los métodos de control y seguimiento establecidos, coordinando y estableciendo un sistema de funcionamiento, articular con el resto de los actores políticos y sociales en el territorio para la construcción de la agenda concreta de acción y el mapa de soluciones.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <!-- Tarjeta 4: Somos Venezuela (Protección Social y Producción) - Con Pop-over -->
+                    <div class="org-card ubch-card bg-red-600 p-6 rounded-xl shadow-lg flex flex-col z-20 text-left text-white cursor-default group relative">
+                        
+                        <!-- Header y Logo -->
+                        <div class="flex items-center mb-3 border-b border-red-400 pb-3">
+                            <div class="w-14 h-14 flex items-center justify-center bg-white text-red-600 font-extrabold rounded-full text-lg shadow-md overflow-hidden p-1 mr-4 flex-shrink-0">
+                                <img id="logo-sv" 
+                                     src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSqriavIuBeaLg7pFQh6xBA92w46JpD4ynfWFG2wLIDO6VIKOfc9rzCiTm&s=10" 
+                                     alt="Logo Somos Venezuela" 
+                                     class="w-full h-full object-cover rounded-full"
+                                     onerror="this.onerror=null; this.src='https://placehold.co/56x56/ffc107/000000?text=SV-IMG'" 
+                                >
+                            </div>
+                            <h4 class="text-xl font-bold">Somos Venezuela</h4>
+                        </div>
+                        
+                        <!-- Contenido Visible (Teaser) -->
+                        <div class="mt-2">
+                             <p class="text-xs leading-relaxed text-gray-100 border-t border-red-400 pt-2">
+                                <span class="font-bold">Función Central:</span> Organizar, acompañar y proteger los procesos para la producción y la protección de las tierras libres.
+                            </p>
+                            
+                            <p class="mt-3 text-right text-xs font-semibold text-yellow-300 transition duration-150">
+                                Pasa el cursor encima para ver detalle completo &rarr;
+                            </p>
+                        </div>
+                        
+                        <!-- POP-OVER / PESTAÑA CON INFORMACIÓN AL HACER HOVER (Fondo Blanco) -->
+                        <div class="absolute top-full left-0 w-full md:w-[200%] lg:w-[130%] z-50 pt-2 
+                                    hidden group-hover:block transition-all duration-300 ease-in-out">
+                            <div class="bg-white text-gray-800 p-6 rounded-xl shadow-2xl border border-gray-200">
+                                <h5 class="text-lg font-extrabold mb-3 border-b border-gray-300 pb-2">Somos Venezuela (Producción y Protección Social)</h5>
+                                
+                                <p class="font-bold mb-3 text-red-700">
+                                    Responsables: No especificado en el resumen.
+                                </p>
+                                
+                                <h6 class="text-sm font-bold mb-2 text-gray-700">Alcance de la Misión:</h6>
+                                <p class="text-xs leading-relaxed text-gray-600">
+                                    El movimiento organiza, acompaña y protege los procesos productivos, especialmente aquellos relacionados con el uso y la protección de las tierras libres de nuestro país. Su objetivo es promover el bienestar social del pueblo, articulando las políticas de protección social del Estado, el Carnet de la Patria, misiones y grandes misiones.
+                                </p>
+                                <p class="text-xs leading-relaxed text-gray-600 mt-2">
+                                    Es crucial en la garantía de la atención social priorizada y el registro actualizado de la data social en la comunidad.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    
+                    <!-- Tarjeta 5: BRICOMILES (Infraestructura de salud y educación) - Con Pop-over -->
+                    <div class="org-card ubch-card bg-blue-600 p-6 rounded-xl shadow-lg flex flex-col z-20 text-left text-white cursor-default group relative">
+                        
+                        <!-- Header y Logo -->
+                        <div class="flex items-center mb-3 border-b border-blue-400 pb-3">
+                            <div class="w-14 h-14 flex items-center justify-center bg-white text-blue-600 font-extrabold rounded-full text-lg shadow-md overflow-hidden mr-4 flex-shrink-0">
+                                <span role="img" aria-label="Bricomiles" class="text-3xl">🛠️</span>
+                            </div>
+                            <h4 class="text-xl font-bold">BRICOMILES</h4>
+                        </div>
+                        
+                        <!-- Contenido Visible (Teaser) -->
+                        <div class="mt-2">
+                            <p class="text-xs leading-relaxed text-gray-100 border-t border-blue-400 pt-2">
+                                <span class="font-bold">Función Central:</span> Articular acciones para la infraestructura de salud y educación.
+                            </p>
+                            
+                            <p class="mt-3 text-right text-xs font-semibold text-yellow-300 transition duration-150">
+                                Pasa el cursor encima para ver detalle completo &rarr;
+                            </p>
+                        </div>
+                        
+                        <!-- POP-OVER / PESTAÑA CON INFORMACIÓN AL HACER HOVER (Fondo Blanco) -->
+                        <div class="absolute top-full left-0 w-full md:w-[200%] lg:w-[130%] z-50 pt-2 
+                                    hidden group-hover:block transition-all duration-300 ease-in-out">
+                            <div class="bg-white text-gray-800 p-6 rounded-xl shadow-2xl border border-gray-200">
+                                <h5 class="text-lg font-extrabold mb-3 border-b border-gray-300 pb-2">Bricomiles (Infraestructura de Salud y Educación)</h5>
+                                
+                                <p class="font-bold mb-3 text-blue-700">
+                                    Jefe de Bricomiles: Sra. Hilda Guillen.
+                                </p>
+                                
+                                <h6 class="text-sm font-bold mb-2 text-gray-700">Objetivo Principal:</h6>
+                                <p class="text-xs leading-relaxed text-gray-600">
+                                    Garantiza el bienestar, la paz, la seguridad y optimizar un mejor servicio a la salud y educación mediante la rehabilitación y mantenimiento de la infraestructura comunal.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    
+                    <!-- Tarjeta 6: Comité de Salud - Con Pop-over -->
+                    <div class="org-card ubch-card bg-teal-600 p-6 rounded-xl shadow-lg flex flex-col z-20 text-left text-white cursor-default group relative">
+                        
+                        <!-- Header y Logo -->
+                        <div class="flex items-center mb-3 border-b border-teal-400 pb-3">
+                            <div class="w-14 h-14 flex items-center justify-center bg-white text-teal-600 font-extrabold rounded-full text-lg shadow-md overflow-hidden mr-4 flex-shrink-0">
+                                <span role="img" aria-label="Comité de Salud" class="text-3xl">⚕️</span>
+                            </div>
+                            <h4 class="text-xl font-bold">Comité de Salud</h4>
+                        </div>
+                        
+                        <!-- Contenido Visible (Teaser) -->
+                        <div class="mt-2">
+                            <p class="text-xs leading-relaxed text-gray-100 border-t border-teal-400 pt-2">
+                                <span class="font-bold">Función Central:</span> Consultas regulares sobre seguridad y salud en el trabajo dentro de la comunidad.
+                            </p>
+                            
+                            <p class="mt-3 text-right text-xs font-semibold text-yellow-300 transition duration-150">
+                                Pasa el cursor encima para ver detalle completo &rarr;
+                            </p>
+                        </div>
+                        
+                        <!-- POP-OVER / PESTAÑA CON INFORMACIÓN AL HACER HOVER (Fondo Blanco) -->
+                        <div class="absolute top-full left-0 w-full md:w-[200%] lg:w-[130%] z-50 pt-2 
+                                    hidden group-hover:block transition-all duration-300 ease-in-out">
+                            <div class="bg-white text-gray-800 p-6 rounded-xl shadow-2xl border border-gray-200">
+                                <h5 class="text-lg font-extrabold mb-3 border-b border-gray-300 pb-2">Comité de Salud (Seguridad y Bienestar)</h5>
+                                
+                                <p class="font-bold mb-3 text-teal-700">
+                                    Responsable: Sra. Hilda Guillen.
+                                </p>
+                                
+                                <h6 class="text-sm font-bold mb-2 text-gray-700">Finalidad:</h6>
+                                <p class="text-xs leading-relaxed text-gray-600">
+                                    Tiene por finalidad llevar a cabo consultas regulares y periódicas de los políticos, programas y actuaciones en materia de seguridad y salud en el trabajo, asegurando el bienestar de los habitantes.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                
+                
+                <!-- SECCIÓN: ASPECTOS COMUNITARIOS (CULTURA, TRADICIÓN, RELIGIÓN) -->
+                <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-yellow-400 max-w-4xl mx-auto">
+                    <h4 class="text-2xl font-bold text-gray-900 mb-6 border-b border-gray-200 pb-2">
+                        Aspectos Comunitarios Relevantes
+                    </h4>
+                    
+                    <!-- ASPECTOS CULTURALES -->
+                    <div class="mb-6">
+                        <h5 class="text-lg font-semibold text-gray-800 flex items-center mb-2">
+                            <span role="img" aria-label="Cultura" class="text-xl mr-3">🎨</span> Aspectos Culturales
+                        </h5>
+                        <p class="text-gray-600 text-sm pl-8">
+                            Se refleja la <span class="font-bold text-red-600">artesanía</span> ya que sus primeros habitantes eran artesanos y eso ha ido transcendiendo de generación en generación, manteniendo viva esta tradición local.
+                        </p>
+                    </div>
+
+                    <!-- TRADICIÓN -->
+                    <div class="mb-6">
+                        <h5 class="text-lg font-semibold text-gray-800 flex items-center mb-2">
+                            <span role="img" aria-label="Tradición" class="text-xl mr-3">🔔</span> Su Tradición
+                        </h5>
+                        <p class="text-gray-600 text-sm pl-8">
+                            Se mantiene la tradicional <span class="font-bold">paradura del Niño Jesús</span>, una festividad que une a la comunidad cada año.
+                        </p>
+                    </div>
+
+                    <!-- RELIGIÓN -->
+                    <div>
+                        <h5 class="text-lg font-semibold text-gray-800 flex items-center mb-2">
+                            <span role="img" aria-label="Religión" class="text-xl mr-3">🙏</span> Religión
+                        </h5>
+                        <p class="text-gray-600 text-sm pl-8">
+                            Los habitantes son de <span class="font-bold">diferentes Cleros o religión</span>, con presencia de fieles **evangélicos**, **católicos** y **ateos**, reflejando la diversidad y tolerancia comunitaria.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <!-- Call To Action (Solicitar Demo) -->
+        <section class="py-16 md:py-24 bg-yellow-200">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl text-center">
+                <h3 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-6">
+                    ¿Listo para Transformar tu Gestión de Casos?
+                </h3>
+                <p class="text-lg text-gray-700 mb-8">
+                    Contáctanos hoy para una demostración personalizada de la plataforma.
+                </p>
+
+                <form class="max-w-lg mx-auto flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                    <input 
+                        type="email" 
+                        placeholder="Tu correo electrónico profesional" 
+                        aria-label="Correo electrónico"
+                        class="w-full sm:flex-1 px-5 py-3 border border-gray-300 rounded-xl focus:ring-primary-green focus:border-primary-green transition duration-200"
+                    >
+                    <button 
+                        type="submit" 
+                        class="px-8 py-3 font-bold text-white cta-button rounded-xl shadow-md hover:shadow-lg transform hover:scale-[1.02] transition duration-300 ease-in-out"
+                    >
+                        Solicitar Demo Gratuita
+                    </button>
+                </form>
+            </div>
+        </section>
+        
+        <!-- SECCIÓN DE AUTORES -->
+        <section class="py-12 bg-gray-200">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+                <h3 class="text-2xl font-extrabold text-center text-gray-800 mb-8">
+                    Autores del Proyecto
+                </h3>
+                <p class="text-center text-lg text-gray-600 mb-6">
+                    Estudiantes del Programa Nacional de Formación en Enfermería Integral Comunitaria:
+                </p>
+                
+                <!-- Lista de Autores - Usando una cuadrícula responsiva para mejor posicionamiento -->
+                <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-lg border-t-4 border-red-500">
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-4 text-gray-700 font-medium text-left">
+                        <!-- Cada nombre es ahora un bloque estilizado en la cuadrícula -->
+                        <li class="text-center bg-gray-50 p-3 rounded-lg border border-gray-100 shadow-sm transition hover:bg-red-50">Daniel Medina</li>
+                        <li class="text-center bg-gray-50 p-3 rounded-lg border border-gray-100 shadow-sm transition hover:bg-red-50">Aries León</li>
+                        <li class="text-center bg-gray-50 p-3 rounded-lg border border-gray-100 shadow-sm transition hover:bg-red-50">Jesús López</li>
+                        <li class="text-center bg-gray-50 p-3 rounded-lg border border-gray-100 shadow-sm transition hover:bg-red-50">Julieth Guillén</li>
+                        <li class="text-center bg-gray-50 p-3 rounded-lg border border-gray-100 shadow-sm transition hover:bg-red-50">Eduymar Rivas</li>
+                        <li class="text-center bg-gray-50 p-3 rounded-lg border border-gray-100 shadow-sm transition hover:bg-red-50">Eyla Toro</li>
+                        <li class="text-center bg-gray-50 p-3 rounded-lg border border-gray-100 shadow-sm transition hover:bg-red-50">Eliliana Quintero</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        <!-- FIN SECCIÓN DE AUTORES -->
+    </main>
+
+    
+    <!-- Footer -->
+    <footer class="footer-bg text-white py-8">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-sm">
+            <p class="mb-4 md:mb-0">
+                &copy; 2023 Comunidad Mesa del Tanque | Soluciones de Gestión. Todos los derechos reservados.
+            </p>
+            <div class="space-x-4">
+                <a href="#" class="hover:text-primary-green transition duration-150">Privacidad</a>
+                <span class="text-gray-500">|</span>
+                <a href="#" class="hover:text-primary-green transition duration-150">Legal</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de Autenticación (Acceso Restringido) -->
+    <div id="auth-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-sm">
+            <h3 class="text-2xl font-bold mb-4 text-gray-800">Acceso Restringido</h3>
+            
+            <p id="auth-message" class="text-gray-600 mb-6 text-sm">Por favor, introduce tus credenciales para acceder al documento.</p>
+            
+            <input type="text" id="auth-user" placeholder="Usuario" class="w-full px-4 py-3 border border-gray-300 rounded-lg mb-4 focus:ring-blue-500 focus:border-blue-500" value="admin">
+            <input type="password" id="auth-pass" placeholder="Contraseña" class="w-full px-4 py-3 border border-gray-300 rounded-lg mb-4 focus:ring-blue-500 focus:border-blue-500">
+            
+            <p id="auth-error" class="text-red-500 text-sm mb-4 hidden font-semibold">Credenciales incorrectas. Inténtalo de nuevo.</p>
+            
+            <!-- Campo oculto para guardar el documento que se intenta abrir -->
+            <input type="hidden" id="current-doc-target">
+
+            <div class="flex justify-between space-x-3">
+                <button id="auth-cancel" class="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition duration-150">Cancelar</button>
+                <button id="auth-submit" class="flex-1 px-4 py-3 font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition duration-150">Acceder</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Lógica JavaScript -->
+    <script>
+        // Lógica para el menú móvil
+        const menuButton = document.getElementById('menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        menuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Lógica para el acceso restringido a documentos
+        const authLinks = document.querySelectorAll('.auth-link');
+        const authModal = document.getElementById('auth-modal');
+        const authCancel = document.getElementById('auth-cancel');
+        const authSubmit = document.getElementById('auth-submit');
+        const authUser = document.getElementById('auth-user');
+        const authPass = document.getElementById('auth-pass');
+        const authError = document.getElementById('auth-error');
+        const authMessage = document.getElementById('auth-message');
+        const currentDocTarget = document.getElementById('current-doc-target');
+
+        // Credenciales simuladas (client-side only)
+        const CORRECT_USER = 'admin';
+        const CORRECT_PASS = 'mesa2024';
+        
+        // URLs de los documentos protegidos
+        // NOTA: 'ficha' ahora es un ARRAY con ambos enlaces
+        const DOC_URLS = {
+            ficha: [
+                'https://drive.google.com/file/d/1Rz7jTkeXXcARFhr_zYf-DE5aCUalA8ke/view?usp=drivesdk', // Link anterior
+                'https://drive.google.com/file/d/1V_tsGcaYHMZynAWUltgIsrGwvYpsKiOs/view?usp=drivesdk'  // Nuevo link añadido
+            ], 
+            
+            censo: 'https://drive.google.com/file/d/1ckeLOyf_IR8sFdfq4l65-BMDkfED0LP0/view?usp=drivesdk', 
+            piramide: 'https://drive.google.com/file/d/1b3Df2QSPmX-kPdx8doowGB-BjUufOxvA/view?usp=drivesdk',
+            morbi: 'https://drive.google.com/file/d/1ZKPbWHAMUtI7wR5V-NO9U05IrI3edh9g/view?usp=drivesdk', 
+            historia: 'https://drive.google.com/file/d/1swX8mc3Jxlm2DUZUFyX46ZsuXHeF8F_b2/view?usp=drivesdk'
+        };
+
+        // Muestra el modal de autenticación
+        authLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Determina qué documento se intenta abrir
+                const docType = link.getAttribute('data-doc');
+                currentDocTarget.value = docType;
+                
+                // Actualiza el mensaje del modal
+                let docName = '';
+                if (docType === 'censo') {
+                    docName = 'el Censo';
+                } else if (docType === 'piramide') {
+                    docName = 'la Pirámide Poblacional';
+                } else if (docType === 'morbi') { 
+                    docName = 'la Tasa de Morbimortalidad';
+                } else if (docType === 'historia') { 
+                    docName = 'la Historia de la Comunidad';
+                } else if (docType === 'ficha') { 
+                    // Mensaje ajustado para plural
+                    docName = 'los documentos de la Ficha Familiar'; 
+                }
+                authMessage.textContent = `Por favor, introduce tus credenciales para acceder a ${docName}.`;
+
+                authError.classList.add('hidden');
+                authPass.value = ''; // Limpia la contraseña
+                authModal.classList.remove('hidden');
+                authUser.focus();
+            });
+        });
+
+        // Oculta el modal
+        authCancel.addEventListener('click', () => {
+            authModal.classList.add('hidden');
+        });
+
+        // Función de validación y redirección
+        const handleLogin = () => {
+            const user = authUser.value.trim();
+            const pass = authPass.value.trim();
+            const targetDoc = currentDocTarget.value;
+
+            if (user === CORRECT_USER && pass === CORRECT_PASS) {
+                authModal.classList.add('hidden');
+                
+                // Obtener las URLs, puede ser un string o un array
+                const targetUrls = DOC_URLS[targetDoc];
+
+                if (targetUrls) {
+                    if (Array.isArray(targetUrls)) {
+                        // Si es un array (como 'ficha'), abre todos los enlaces en nuevas pestañas
+                        targetUrls.forEach(url => {
+                            window.open(url, '_blank');
+                        });
+                    } else {
+                        // Si es un solo string, abre solo ese enlace
+                        window.open(targetUrls, '_blank');
+                    }
+                } else {
+                    // Manejar error si el documento no tiene URL
+                    console.error("URL del documento no definida para:", targetDoc);
+                }
+            } else {
+                authError.classList.remove('hidden');
+                authPass.value = ''; // Limpia la contraseña
+                authPass.focus();
+            }
+        };
+
+        // Evento de clic en el botón de Acceder
+        authSubmit.addEventListener('click', handleLogin);
+        
+        // Evento de tecla Enter en los campos de usuario y contraseña
+        authUser.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleLogin();
+            }
+        });
+        
+        authPass.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleLogin();
+            }
+        });
+    </script>
+
+</body>
+</html>
